@@ -40,17 +40,8 @@ dotnet run --project services/ordering.api/ordering.api.csproj
 
 D:\projects\demo\microservices\microexample
 
----------------------------------------------------
-Docker Compose
----------------------------------------------------
 
 
-> git remote -v
-> ls
-
-> docker build -t vijay5/microservice
 
 
-  -- before that need to remove > docker compose down 
-
-
+dotnet ef database update --project src/services/Infrastructure/Infrastructure.csproj --startup-project src/services/Auth.API/Auth.API.csproj  --context DataContext

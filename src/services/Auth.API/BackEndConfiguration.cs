@@ -94,10 +94,11 @@ namespace Auth.API
 			// >>> Create database
 			try
 			{
-				host.CreateDatabase();
+				//Create database if not exists
+				//host.CreateDatabase();
 
 				//seed database with system data
-				host.SeedSystemData();
+				//host.SeedSystemData();
 			}
 			catch (Exception ex)
 			{

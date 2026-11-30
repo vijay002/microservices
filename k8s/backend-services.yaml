@@ -1,0 +1,98 @@
+# --- AUTH API ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-api
+  template:
+    metadata:
+      labels:
+        app: auth-api
+    spec:
+      containers:
+        - name: auth-api
+          image: vijayvpatel/authapi:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector:
+    app: auth-api
+  ports:
+    - port: 8080
+      targetPort: 8080
+#---
+# # --- ORDERING API ---
+#  apiVersion: apps/v1
+#  kind: Deployment
+#  metadata:
+#    name: ordering-api
+#  spec:
+#    replicas: 1
+#    selector:
+#      matchLabels:
+#        app: ordering-api
+#    template:
+#      metadata:
+#        labels:
+#          app: ordering-api
+#      spec:
+#        containers:
+#          - name: ordering-api
+#            image: vijayvpatel/orderingapi:v1
+#            imagePullPolicy: Never
+#            ports:
+#              - containerPort: 8080
+# ---
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: ordering-service
+# spec:
+#   selector:
+#     app: ordering-api
+#   ports:
+#     - port: 8080
+#       targetPort: 8080
+# ---
+# # --- NOTIFICATION API ---
+#  apiVersion: apps/v1
+#  kind: Deployment
+#  metadata:
+#    name: notification-api
+#  spec:
+#    replicas: 1
+#    selector:
+#      matchLabels:
+#        app: notification-api
+#    template:
+#      metadata:
+#        labels:
+#          app: notification-api
+#      spec:
+#        containers:
+#          - name: notification-api
+#            image: vijayvpatel/notificationapi:v1
+#            imagePullPolicy: Never
+#            ports:
+#              - containerPort: 8080
+#  ---
+#  apiVersion: v1
+#  kind: Service
+#  metadata:
+#    name: notification-service
+#  spec:
+#    selector:
+#      app: notification-api
+#    ports:
+#      - port: 8080
+#        targetPort: 8080

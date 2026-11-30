@@ -136,7 +136,7 @@ public static class DI
 
         // Create database and apply migrations using DataContext
         var dataContext = serviceProvider.GetRequiredService<DataContext>();
-        dataContext.Database.Migrate();
+        //dataContext.Database.Migrate();
 
         return host;
     }

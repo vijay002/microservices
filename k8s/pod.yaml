@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yarp-app
+spec:
+  containers:
+  - name: yarp-app
+    image: vijayvpatel/yarpreverseproxy:v1
+    ports:
+    - containerPort: 8080

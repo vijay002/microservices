@@ -1,0 +1,170 @@
+docker build -t yarp-gateway:latest -f src/gateway/YarpReverseProxy/Dockerfile .
+docker build -t auth-api:latest -f src/services/Auth.API/Dockerfile .
+docker build -t ordering-api:latest -f src/services/Ordering.API/Dockerfile .
+docker build -t notification-api:latest -f src/services/Notification.API/Dockerfile .
+
+
+
+
+
+--------------------------------------------
+step by step installation guid
+
+docker --version
+docker ps
+winget install Kubernetes.minikube
+minikube version
+minikube start --driver=docker
+minikube status
+minikube kubectl -- get nodes
+minikube dashboard
+--------------------------------------------
+http://127.0.0.1:50258/api/v1/namespaces/kubernetes-dashboard/services/http:kubernetes-dashboard:/proxy/#/workloads?namespace=default
+
+--------------------------------------------
+
+**********  Deploy your four Docker images ********** 
+Your Docker Hub images are:
+
+Microservice
+Docker image
+
+Notification
+vijayvpatel/notificationapi:v1
+
+Ordering
+vijayvpatel/orderingapi:v1
+
+Authentication
+vijayvpatel/authapi:v1
+
+YARP Proxy
+vijayvpatel/yarpreverseproxy:v1
+
+Assuming all four containers listen internally on port 8080, run these commands in CMD:
+
+--------------------------------------------
+kubectl create deployment auth-api --image=vijayvpatel/authapi:v1
+kubectl expose deployment auth-api --port=8080 --target-port=8080
+
+
+kubectl create deployment ordering-api --image=vijayvpatel/orderingapi:v1
+kubectl expose deployment ordering-api --port=8080 --target-port=8080
+
+kubectl create deployment notification-api --image=vijayvpatel/notificationapi:v1
+kubectl expose deployment notification-api --port=8080 --target-port=8080
+
+kubectl create deployment yarp-proxy --image=vijayvpatel/yarpreverseproxy:v1
+kubectl expose deployment yarp-proxy --port=8080 --target-port=8080
+
+--------------------------------------------
+-- Create yaml file 
+--------------------- change Yarp Proxy & build image file 
+
+>> docker build -t vijayvpatel/yarpreverseproxy:v2 -f src/gateway/YarpReverseProxy/Dockerfile .
+>> docker push vijayvpatel/yarpreverseproxy:v2
+------ manully pull images
+
+>> docker pull vijayvpatel/yarpreverseproxy:v2
+
+
+--- if any update then rebuild image and push to docker with new version ( v2)  
+   check for updated images
+   
+------- APply -----------
+>> kubectl apply -f microservices.yaml
+
+-------- check deployments ------------
+>> kubectl get deployments -n microservices
+-------- check deployments ------------
+>> kubectl get pods -n microservices
+-------- check services ------------
+>> kubectl get services -n microservices
+
+
+-------------------  check yaml configuration
+>> kubectl get deployment yarp-proxy -n microservices -o yaml
+
+
+
+----- restart deployment --------------- already uploaded using yaml 
+
+kubectl rollout restart deployment/yarp-proxy -n microservices
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+check kubernates services
+	>kubectl get svc -n microservices
+
+
+kubectl port-forward svc/auth-api 8082:8080 -n microservices
+
+insepect trubleshoot
+
+>kubectl logs deployment/auth-api -n microservices --tail=100
+
+
+===========restart AUTH API ===========
+kubectl rollout restart deployment/auth-api -n microservices
+kubectl rollout status deployment/auth-api -n microservices
+===========
+
+
+--- rebuild 
+docker build -t vijayvpatel/authapi:v2 -f src/services/Auth.API/Dockerfile .
+>>docker push vijayvpatel/authapi:v2
+>>docker pull vijayvpatel/authapi:v2
+
+
+-- update kubernates
+kubectl set image deployment/auth-api auth-api=vijayvpatel/authapi:v2 -n microservices
+
+-- check deployemtn 
+	kubectl rollout status deployment/auth-api -n microservices
+	
+POST http://localhost:8082/auths/api/security/login	
+curl -i http://localhost:8082/auths/api/security/login
+
+
+
+kubectl port-forward svc/yarp-proxy 8081:8080 -n microservices
+
+2026-11-21
+=>> kubectl logs -l app=yarp-proxy -n microservices --tail=30
+
+step: 1
+	-Builds a Docker image using your updated source code.
+	-Tags the image as vijayvpatel/authapi:v2.
+	-Uses the specified Dockerfile.
+
+> docker build -t vijayvpatel/yarpreverseproxy:v4 -f src/gateway/YarpReverseProxy/Dockerfile .
+
+step 2: 
+	Uploads your newly built image to Docker Hub.
+	Makes the image available to Kubernetes or other machines.
+	
+	>> docker push vijayvpatel/yarpreverseproxy:v4
+
+step 3:
+	- Downloads the image from Docker Hub to the local machine.
+	- Usually not necessary to run manually if Kubernetes is configured with imagePullPolicy: Always or IfNotPresent.
+	
+	>>docker pull vijayvpatel/yarpreverseproxy:v4
+	
+step 4: 	Update kubernates yaml file
+		containers:
+		  - name: authapi
+			image: vijayvpatel/yarpreverseproxy:v4
+			imagePullPolicy: Always
+	
+Step 5: kubectl apply -f microservices.yaml
+
+		>>kubectl rollout restart deployment/yarp-proxy -n microservices
+		
+Step 6: Verify deployment
+
+
+------------------------------------------------ open in browser
+ 
+minikube service yarp-proxy -n microservices
+
+>>kubectl port-forward svc/yarp-proxy 8081:8081 -n microservices
