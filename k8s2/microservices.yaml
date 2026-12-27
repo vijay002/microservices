@@ -153,9 +153,10 @@ metadata:
   name: yarp-proxy
   namespace: microservices
 spec:
-  type: LoadBalancer
+  type: NodePort
   selector:
     app: yarp-proxy
   ports:
     - port: 8081
       targetPort: 8080
+      nodePort: 32074
